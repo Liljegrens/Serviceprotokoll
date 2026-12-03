@@ -2316,14 +2316,6 @@ const SKRUV_ITEMS = [
   { nr:'7.5', label:'Reflexer – placering och skick' },
 ];
 
-const CONTAINER_ITEMS = [
-  { section: 'LÖS BEHÅLLARE / CONTAINER' },
-  { nr:'C.1', label:'Skick på behållare' },
-  { nr:'C.2', label:'Pressenning finns och i gott skick' },
-  { nr:'C.3', label:'Spett / spjut finns' },
-  { nr:'C.4', label:'Rengöring utförd' },
-];
-
 const KOMP_NYTT_ITEMS = [
   { section: '1. RENSLUCKAN' },
   { sub: 'Kontroll & rensning', note: 'Vid noteringar på Anmärkning redovisas dessa under kommentarsfältet nedan. Vid rensning av pressplatta >10 min noteras arbetstiden och orsak.' },
@@ -3552,7 +3544,6 @@ function protocolTypeLabel(type) {
     'leverans':      'Leveransgodkännande',
     'balp':          'Balpressar',
     'installation':  'Installation',
-    'container':     'Lös behållare / Container',
   };
   return map[type] || type || 'Verkstad';
 }
@@ -3567,7 +3558,6 @@ function getChecklistItems() {
   if (currentType === 'skruv') return [...SKRUV_ITEMS];
   if (currentType === 'odourmikko') return [...ODOURMIKKO_ITEMS];
   if (currentType === 'lyftbord') return [...LYFTBORD_ITEMS];
-  if (currentType === 'container') return [...CONTAINER_ITEMS];
   return currentType === 'flygande' ? [...SHARED_ITEMS, ...FLYGANDE_EXTRA] : [...SHARED_ITEMS];
 }
 
@@ -5939,10 +5929,7 @@ async function loadMsok(nr) {
 
     // Protokollknappar baserat på maskintyp
     const detectedType = detectMachineType(m.beskrivning || '');
-    const protokoll = [...(MASKINTYP_PROTOKOLL[detectedType] || MASKINTYP_PROTOKOLL['default'])];
-    if (m.los_behallare && parseInt(m.los_behallare) > 0) {
-      protokoll.push({ label: `Containerinspektion (${m.los_behallare} st)`, type: 'container' });
-    }
+    const protokoll = MASKINTYP_PROTOKOLL[detectedType] || MASKINTYP_PROTOKOLL['default'];
     const actionsDiv = document.getElementById('msok-actions');
     actionsDiv.innerHTML = protokoll.map(p => {
       if (p.page) {
@@ -6719,10 +6706,7 @@ async function openMaskinkort(nr) {
     loadCylinderlogg(nr);
     // Protokollknappar baserat på maskintyp
     const detectedType = typeof detectMachineType === 'function' ? detectMachineType(machine?.beskrivning || '') : 'default';
-    const protokollList = [...(MASKINTYP_PROTOKOLL[detectedType] || MASKINTYP_PROTOKOLL['default'])];
-    if (machine?.los_behallare && parseInt(machine.los_behallare) > 0) {
-      protokollList.push({ label: `Containerinspektion (${machine.los_behallare} st)`, type: 'container' });
-    }
+    const protokollList = MASKINTYP_PROTOKOLL[detectedType] || MASKINTYP_PROTOKOLL['default'];
     const protokollSec = document.getElementById('maskinkort-protokoll-section');
     const protokollBtns = document.getElementById('maskinkort-protokoll-btns');
     if (protokollSec && protokollBtns) {
@@ -6758,7 +6742,7 @@ function renderMaskinkortReadOnly(m) {
     <div style="background:var(--card);border-radius:8px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.08);">
       <div style="background:var(--brand);color:#fff;padding:8px 14px;font-size:12px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;">Maskinuppgifter</div>
       <div style="padding:4px 14px 8px;">
-        ${f('Kund', m.kund)}${f('Anläggning', m.anlaggning)}${f('Adress', m.adress ? (m.adress + (m.stad ? ', '+m.stad : '')) : m.stad)}${f('Kontakt', m.kontakt)}${f('Telefon', m.telefon)}${f('Fabrikat', m.fabrikat)}${f('Modell', m.modell)}${f('Årsmodell', m.arsmodell)}${f('Tillv.nr', m.tillvnr)}${f('Ägare', m.agare)}${f('Serviceavtal', avtalMap[m.serviceavtal]||m.serviceavtal)}${f('Mot kaj', m.mot_kaj||'nej')}${m.los_behallare?f('Lösa behållare',m.los_behallare+' st'):''}${m.beskrivning?f('Beskrivning',m.beskrivning):''}${m.notering?f('Notering',m.notering):''}
+        ${f('Kund', m.kund)}${f('Anläggning', m.anlaggning)}${f('Adress', m.adress ? (m.adress + (m.stad ? ', '+m.stad : '')) : m.stad)}${f('Kontakt', m.kontakt)}${f('Telefon', m.telefon)}${f('Fabrikat', m.fabrikat)}${f('Modell', m.modell)}${f('Årsmodell', m.arsmodell)}${f('Tillv.nr', m.tillvnr)}${f('Ägare', m.agare)}${f('Serviceavtal', avtalMap[m.serviceavtal]||m.serviceavtal)}${f('Mot kaj', m.mot_kaj||'nej')}${m.beskrivning?f('Beskrivning',m.beskrivning):''}${m.notering?f('Notering',m.notering):''}
       </div>
     </div>
     <div style="background:var(--card);border-radius:8px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.08);margin-top:10px;">
@@ -6823,7 +6807,6 @@ function renderMaskinkortInfo(m) {
           <div class="radio-opt"><input type="radio" name="mk-mot-kaj" value="nej" id="mk-mot-kaj-nej" ${kajVal!=='ja'?'checked':''}><label for="mk-mot-kaj-nej">Nej</label></div>
         </div>
       </div>
-      <div class="field-group"><label>Lösa behållare (antal)</label><input type="number" id="mki-los-behallare" value="${m.los_behallare||''}" min="0" max="9" placeholder="0" style="width:100%;border:1.5px solid var(--border);border-radius:6px;padding:8px 10px;font-size:14px;"></div>
     </div>
     <div style="display:flex;align-items:center;gap:10px;margin-top:12px;">
       <button onclick="saveMaskinInfo('${m.nr}')" style="padding:8px 20px;font-size:14px;font-weight:700;border:none;background:var(--brand);color:#fff;border-radius:7px;cursor:pointer;">💾 Spara uppgifter</button>
@@ -7050,7 +7033,6 @@ async function saveMaskinInfo(nr) {
     telefon:     g('mki-telefon'),
     agare:       g('mki-agare'),
     inkopar:     g('mki-inkopar'),
-    los_behallare: document.getElementById('mki-los-behallare')?.value || '',
     beskrivning: document.getElementById('mki-beskrivning')?.value || '',
     notering:    document.getElementById('mki-notering')?.value || '',
     mot_kaj:     document.querySelector('input[name="mk-mot-kaj"]:checked')?.value || 'nej',
