@@ -3385,9 +3385,10 @@ function buildBatchHTML(protocols) {
   let body = '';
   protocols.forEach((rec, idx) => {
     const items    = rec.items || [];
-    const ok       = items.filter(i => i.status==='1');
-    const bevaka   = items.filter(i => i.status==='2');
-    const akut     = items.filter(i => i.status==='3');
+    const ok          = items.filter(i => i.status==='1');
+    const bevaka      = items.filter(i => i.status==='2');
+    const akut        = items.filter(i => i.status==='3');
+    const ejAtkomlig  = items.filter(i => i.status==='4');
     const typLabel = protocolTypeLabel(rec.type);
     const statusColor = akut.length ? '#c62828' : bevaka.length ? '#f57f17' : '#2e7d32';
     const statusText  = akut.length ? `⚠ ${akut.length} akuta anmärkningar`
@@ -3416,8 +3417,8 @@ function buildBatchHTML(protocols) {
           }
         }
       }
-      const sc = item.status==='1'?'ok':item.status==='2'?'bev':'akut';
-      const sym = item.status==='1'?'✓':item.status==='2'?'●':'▲';
+      const sc = item.status==='1'?'ok':item.status==='2'?'bev':item.status==='4'?'eja':'akut';
+      const sym = item.status==='1'?'✓':item.status==='2'?'●':item.status==='4'?'—':'▲';
       itemsHtml += `<div class="pi ${sc}">
         <span class="pnr">${sym} ${item.nr}</span>
         <span class="plbl">${item.label}</span>
@@ -3444,10 +3445,15 @@ function buildBatchHTML(protocols) {
         <span class="cnt ok">✓ ${ok.length} OK</span>
         ${bevaka.length?`<span class="cnt bev">● ${bevaka.length} Bevaka</span>`:''}
         ${akut.length?`<span class="cnt akut">▲ ${akut.length} Akut</span>`:''}
+        ${ejAtkomlig.length?`<span class="cnt eja">— ${ejAtkomlig.length} Ej kontrollerad</span>`:''}
       </div>
       ${akut.length||bevaka.length?`<div class="section"><h3>Anmärkningar</h3>
         ${akut.map(i=>`<div class="anm akut"><span class="nr">▲ Nr ${i.nr} – ${i.label}</span>${i.comment?`<div class="cm">→ ${i.comment}</div>`:''}${i.photo?`<div><img src="${API}/uploads/${i.photo}" style="max-height:80px;margin-top:4px;border-radius:4px;"></div>`:''}</div>`).join('')}
         ${bevaka.map(i=>`<div class="anm bev"><span class="nr">● Nr ${i.nr} – ${i.label}</span>${i.comment?`<div class="cm">→ ${i.comment}</div>`:''}${i.photo?`<div><img src="${API}/uploads/${i.photo}" style="max-height:80px;margin-top:4px;border-radius:4px;"></div>`:''}</div>`).join('')}
+      </div>`:''}
+      ${ejAtkomlig.length?`<div class="section"><h3>Ej kontrollerade punkter</h3>
+        <div class="eja-note">Nedanstående punkter kunde inte kontrolleras vid tillfället på grund av otillgänglighet. Dessa är inte anmärkningar och kräver ingen åtgärd, men bör kontrolleras vid nästa tillfälle.</div>
+        ${ejAtkomlig.map(i=>`<div class="anm eja"><span class="nr">— Nr ${i.nr} – ${i.label}</span>${i.comment?`<div class="cm">→ ${i.comment}</div>`:''}</div>`).join('')}
       </div>`:''}
       <div class="items">${itemsHtml}</div>
       <div class="footer">
@@ -3476,13 +3482,14 @@ function buildBatchHTML(protocols) {
     .cnt.ok { background:#e8f5e9; color:#2e7d32; }
     .cnt.bev { background:#fff8e1; color:#f57f17; }
     .cnt.akut { background:#ffebee; color:#c62828; }
+    .cnt.eja { background:#f0f0f0; color:#666; }
     .items { columns:2; column-gap:8pt; margin-bottom:8pt; }
     .ps { column-span:all; background:#1a3a5c; color:#fff; padding:3pt 6pt; font-size:8pt; font-weight:700; text-transform:uppercase; margin-top:6pt; break-after:avoid; }
     .psub { background:#e8eef3; color:#1a3a5c; padding:2pt 6pt; font-size:8pt; font-weight:700; border-left:2pt solid #2a5080; break-after:avoid; }
     .pi { padding:2pt 6pt; border-bottom:0.4pt solid #eee; break-inside:avoid; display:flex; flex-wrap:wrap; gap:0 6pt; align-items:baseline; }
-    .pi.ok { background:#f1f8f2; } .pi.bev { background:#fffbf0; } .pi.akut { background:#fff5f5; }
+    .pi.ok { background:#f1f8f2; } .pi.bev { background:#fffbf0; } .pi.akut { background:#fff5f5; } .pi.eja { background:#f5f5f5; }
     .pnr { font-size:8pt; font-weight:700; color:#546e7a; min-width:32pt; }
-    .pi.ok .pnr { color:#2e7d32; } .pi.bev .pnr { color:#f57f17; } .pi.akut .pnr { color:#c62828; }
+    .pi.ok .pnr { color:#2e7d32; } .pi.bev .pnr { color:#f57f17; } .pi.akut .pnr { color:#c62828; } .pi.eja .pnr { color:#999; }
     .plbl { font-size:8.5pt; flex:1; } .pcom { font-size:8pt; font-style:italic; color:#555; width:100%; padding-left:38pt; }
     .pphoto img { max-height:60pt; max-width:100%; margin-top:2pt; border-radius:3pt; }
     .section { margin-bottom:8pt; }
@@ -3490,7 +3497,9 @@ function buildBatchHTML(protocols) {
     .anm { padding:4pt 6pt; border-radius:3pt; margin-bottom:4pt; font-size:8.5pt; }
     .anm.bev { background:#fff8e1; border-left:2pt solid #f57f17; }
     .anm.akut { background:#ffebee; border-left:2pt solid #c62828; }
+    .anm.eja { background:#f5f5f5; border-left:2pt solid #bbb; color:#555; }
     .anm .nr { font-weight:700; } .anm .cm { font-style:italic; color:#555; margin-top:2pt; }
+    .eja-note { font-size:8pt; font-style:italic; color:#777; margin-bottom:5pt; padding:3pt 6pt; background:#fafafa; border-radius:3pt; }
     .footer { margin-top:8pt; border-top:0.5pt solid #ccc; padding-top:4pt; font-size:7.5pt; color:#888; display:flex; justify-content:space-between; }
   </style></head><body>
   ${body}
@@ -5190,10 +5199,11 @@ function emailFromRecord(rec) {
 
 async function printRecord(rec) {
   const items   = rec.items || [];
-  const ok      = items.filter(i => i.status === '1');
-  const bevaka  = items.filter(i => i.status === '2');
-  const akut    = items.filter(i => i.status === '3');
-  const typLabel = protocolTypeLabel(rec.type);
+  const ok         = items.filter(i => i.status === '1');
+  const bevaka     = items.filter(i => i.status === '2');
+  const akut       = items.filter(i => i.status === '3');
+  const ejAtkomlig = items.filter(i => i.status === '4');
+  const typLabel   = protocolTypeLabel(rec.type);
 
   const statusColor = akut.length ? '#c62828' : bevaka.length ? '#f57f17' : '#2e7d32';
   const statusText  = akut.length ? `⚠ ${akut.length} akuta anmärkningar`
@@ -5237,8 +5247,8 @@ async function printRecord(rec) {
         }
       }
     }
-    const sc = item.status==='1'?'ok':item.status==='2'?'bev':'akut';
-    const sym = item.status==='1'?'✓':item.status==='2'?'●':'▲';
+    const sc = item.status==='1'?'ok':item.status==='2'?'bev':item.status==='4'?'eja':'akut';
+    const sym = item.status==='1'?'✓':item.status==='2'?'●':item.status==='4'?'—':'▲';
     itemsHtml += `<div class="pi ${sc}">
       <span class="pnr">${sym} ${item.nr}</span>
       <span class="plbl">${item.label}</span>
@@ -5269,6 +5279,7 @@ async function printRecord(rec) {
     .cnt.ok   { background: #e8f5e9; color: #2e7d32; }
     .cnt.bev  { background: #fff8e1; color: #f57f17; }
     .cnt.akut { background: #ffebee; color: #c62828; }
+    .cnt.eja  { background: #f0f0f0; color: #666; }
     .items { columns: 2; column-gap: 8pt; margin-bottom: 8pt; }
     .ps   { column-span: all; background: #1a3a5c; color: #fff; padding: 3pt 6pt;
             font-size: 8pt; font-weight: 700; text-transform: uppercase; margin-top: 6pt; break-after: avoid; }
@@ -5279,10 +5290,12 @@ async function printRecord(rec) {
     .pi.ok   { background: #f1f8f2; }
     .pi.bev  { background: #fffbf0; }
     .pi.akut { background: #fff5f5; }
+    .pi.eja  { background: #f5f5f5; }
     .pnr  { font-size: 8pt; font-weight: 700; color: #546e7a; min-width: 32pt; }
     .pi.ok   .pnr { color: #2e7d32; }
     .pi.bev  .pnr { color: #f57f17; }
     .pi.akut .pnr { color: #c62828; }
+    .pi.eja  .pnr { color: #999; }
     .plbl { font-size: 8.5pt; flex: 1; }
     .pcom { font-size: 8pt; font-style: italic; color: #555; width: 100%; padding-left: 38pt; }
     .section { margin-bottom: 8pt; }
@@ -5291,8 +5304,10 @@ async function printRecord(rec) {
     .anm { padding: 4pt 6pt; border-radius: 3pt; margin-bottom: 4pt; font-size: 8.5pt; }
     .anm.bev  { background: #fff8e1; border-left: 2pt solid #f57f17; }
     .anm.akut { background: #ffebee; border-left: 2pt solid #c62828; }
+    .anm.eja  { background: #f5f5f5; border-left: 2pt solid #bbb; color: #555; }
     .anm .nr  { font-weight: 700; }
     .anm .cm  { font-style: italic; color: #555; margin-top: 2pt; }
+    .eja-note { font-size: 8pt; font-style: italic; color: #777; margin-bottom: 5pt; padding: 3pt 6pt; background: #fafafa; border-radius: 3pt; }
     .wf   { margin-top: 8pt; border-top: 0.5pt solid #ccc; padding-top: 6pt; }
     .wf h3 { font-size: 9pt; font-weight: 700; color: #1a3a5c; margin-bottom: 4pt; }
     .wfe  { font-size: 8pt; padding: 3pt 6pt; background: #f5f7f9; border-radius: 3pt;
@@ -5320,14 +5335,21 @@ async function printRecord(rec) {
   <div class="status-bar">${statusText}</div>
   <div class="counts">
     <span class="cnt ok">✓ ${ok.length} OK</span>
-    ${bevaka.length ? `<span class="cnt bev">● ${bevaka.length} Bevaka</span>` : ''}
-    ${akut.length   ? `<span class="cnt akut">▲ ${akut.length} Akut</span>` : ''}
+    ${bevaka.length    ? `<span class="cnt bev">● ${bevaka.length} Bevaka</span>` : ''}
+    ${akut.length      ? `<span class="cnt akut">▲ ${akut.length} Akut</span>` : ''}
+    ${ejAtkomlig.length? `<span class="cnt eja">— ${ejAtkomlig.length} Ej kontrollerad</span>` : ''}
   </div>
 
   ${akut.length || bevaka.length ? `<div class="section"><h3>Anmärkningar</h3>
     ${akut.map(i=>`<div class="anm akut"><span class="nr">▲ Nr ${i.nr} – ${i.label}</span>
       ${i.comment?`<div class="cm">→ ${i.comment}</div>`:''}</div>`).join('')}
     ${bevaka.map(i=>`<div class="anm bev"><span class="nr">● Nr ${i.nr} – ${i.label}</span>
+      ${i.comment?`<div class="cm">→ ${i.comment}</div>`:''}</div>`).join('')}
+  </div>` : ''}
+
+  ${ejAtkomlig.length ? `<div class="section"><h3>Ej kontrollerade punkter</h3>
+    <div class="eja-note">Nedanstående punkter kunde inte kontrolleras vid tillfället på grund av otillgänglighet. Dessa är inte anmärkningar och kräver ingen åtgärd, men bör kontrolleras vid nästa tillfälle.</div>
+    ${ejAtkomlig.map(i=>`<div class="anm eja"><span class="nr">— Nr ${i.nr} – ${i.label}</span>
       ${i.comment?`<div class="cm">→ ${i.comment}</div>`:''}</div>`).join('')}
   </div>` : ''}
 
