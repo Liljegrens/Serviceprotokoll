@@ -2316,6 +2316,23 @@ const SKRUV_ITEMS = [
   { nr:'7.5', label:'Reflexer – placering och skick' },
 ];
 
+const BEHALLARE_ITEMS = [
+  { section: '1. MEKANIK' },
+  { nr:'1.1', label:'Rullar/hjul' },
+  { nr:'1.2', label:'Lyftkrok' },
+  { nr:'1.3', label:'Låsningar' },
+  { nr:'1.4', label:'Vantskruv' },
+  { nr:'1.5', label:'Golv – skick, slitage och deformation' },
+  { section: '2. DEKALER, REFLEXER & SKYLTNING' },
+  { nr:'2.1', label:'Varningsdekaler – på plats och läsliga' },
+  { nr:'2.2', label:'Dekal – Kryp ej in' },
+  { nr:'2.3', label:'Dekal – Parkera ej' },
+  { nr:'2.4', label:'Reflexer – placering och skick' },
+  { nr:'2.5', label:'Avfallssorteringsskylt – på plats' },
+  { section: '3. ALLMÄNT' },
+  { nr:'3.1', label:'Renhet och städning runt maskinen' },
+];
+
 const KOMP_NYTT_ITEMS = [
   { section: '1. RENSLUCKAN' },
   { sub: 'Kontroll & rensning', note: 'Vid noteringar på Anmärkning redovisas dessa under kommentarsfältet nedan. Vid rensning av pressplatta >10 min noteras arbetstiden och orsak.' },
@@ -3545,6 +3562,7 @@ function protocolTypeLabel(type) {
     'leverans':      'Leveransgodkännande',
     'balp':          'Balpressar',
     'installation':  'Installation',
+    'behallare':     'Komprimator behållare',
   };
   return map[type] || type || 'Verkstad';
 }
@@ -3559,6 +3577,7 @@ function getChecklistItems() {
   if (currentType === 'skruv') return [...SKRUV_ITEMS];
   if (currentType === 'odourmikko') return [...ODOURMIKKO_ITEMS];
   if (currentType === 'lyftbord') return [...LYFTBORD_ITEMS];
+  if (currentType === 'behallare') return [...BEHALLARE_ITEMS];
   return currentType === 'flygande' ? [...SHARED_ITEMS, ...FLYGANDE_EXTRA] : [...SHARED_ITEMS];
 }
 
@@ -5768,6 +5787,7 @@ const MASKINTYP_PROTOKOLL = {
   'default': [
     { label: 'Serviceprotokoll Komprimator – Verkstad',      type: 'komprimator' },
     { label: 'Serviceprotokoll Komprimator – Hos kund',      type: 'komprimator-b' },
+    { label: 'Serviceprotokoll Komprimator behållare',       type: 'behallare' },
   ],
 };
 
