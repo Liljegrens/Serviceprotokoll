@@ -5253,6 +5253,7 @@ async function printRecord(rec) {
       <span class="pnr">${sym} ${item.nr}</span>
       <span class="plbl">${item.label}</span>
       ${item.comment ? `<span class="pcom">→ ${item.comment}</span>` : ''}
+      ${item.photo ? `<div class="pphoto"><img src="${API}/uploads/${item.photo}"></div>` : ''}
     </div>`;
   });
 
@@ -5342,9 +5343,11 @@ async function printRecord(rec) {
 
   ${akut.length || bevaka.length ? `<div class="section"><h3>Anmärkningar</h3>
     ${akut.map(i=>`<div class="anm akut"><span class="nr">▲ Nr ${i.nr} – ${i.label}</span>
-      ${i.comment?`<div class="cm">→ ${i.comment}</div>`:''}</div>`).join('')}
+      ${i.comment?`<div class="cm">→ ${i.comment}</div>`:''}
+      ${i.photo?`<div><img src="${API}/uploads/${i.photo}" style="max-height:80px;margin-top:4px;border-radius:4px;"></div>`:''}</div>`).join('')}
     ${bevaka.map(i=>`<div class="anm bev"><span class="nr">● Nr ${i.nr} – ${i.label}</span>
-      ${i.comment?`<div class="cm">→ ${i.comment}</div>`:''}</div>`).join('')}
+      ${i.comment?`<div class="cm">→ ${i.comment}</div>`:''}
+      ${i.photo?`<div><img src="${API}/uploads/${i.photo}" style="max-height:80px;margin-top:4px;border-radius:4px;"></div>`:''}</div>`).join('')}
   </div>` : ''}
 
   ${ejAtkomlig.length ? `<div class="section"><h3>Ej kontrollerade punkter</h3>
