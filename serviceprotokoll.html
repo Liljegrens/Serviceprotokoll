@@ -3464,7 +3464,7 @@ function buildBatchHTML(protocols) {
   });
 
   return `<!DOCTYPE html><html lang="sv"><head><meta charset="UTF-8">
-  <title>Serviceprotokoll – samlad PDF</title>
+  <title>Serviceprotokoll_${protocols.map(r=>`${r.maskin_nr}_${(r.kund||'').replace(/\s+/g,'_')}`).join('-')}_${printDate}</title>
   <style>
     @page { size: A4; margin: 12mm; }
     * { box-sizing:border-box; margin:0; padding:0; }
@@ -5260,7 +5260,7 @@ async function printRecord(rec) {
   const wfLog    = Array.isArray(rec.workflow_log) ? rec.workflow_log : [];
 
   const html = `<!DOCTYPE html><html lang="sv"><head><meta charset="UTF-8">
-  <title>Serviceprotokoll ${rec.maskin_nr} ${rec.datum||''}</title>
+  <title>Serviceprotokoll_${rec.maskin_nr}_${(rec.kund||'').replace(/\s+/g,'_')}_${rec.datum||new Date().toISOString().slice(0,10)}</title>
   <style>
     @page { size: A4; margin: 12mm 12mm 12mm 12mm; }
     * { box-sizing: border-box; margin:0; padding:0; }
