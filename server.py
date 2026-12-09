@@ -629,12 +629,16 @@ def get_machine(nr):
     nr_clean = normalize(nr)
     with get_db() as db:
         rows = db.execute('SELECT * FROM machines', ()).fetchall()
+    # Exakt träff har högst prioritet
+    exact = [dict(r) for r in rows if r['nr'].upper() == nr.upper()]
+    if len(exact) == 1:
+        return jsonify(exact[0])
     matches = [dict(r) for r in rows if normalize(r['nr']) == nr_clean]
     if not matches:
         return jsonify(None), 404
     if len(matches) == 1:
         return jsonify(matches[0])
-    # Flera träffar – returnera lista
+    # Flera normaliserade träffar – returnera lista
     return jsonify({'multiple': True, 'matches': matches})
 
 @app.route('/api/machines/<path:nr>', methods=['PATCH'])
