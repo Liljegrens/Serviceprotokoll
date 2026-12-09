@@ -3502,7 +3502,28 @@ function buildBatchHTML(protocols) {
     .footer { margin-top:8pt; border-top:0.5pt solid #ccc; padding-top:4pt; font-size:7.5pt; color:#888; display:flex; justify-content:space-between; }
   </style></head><body>
   ${body}
-  <script>window.onload=()=>window.print();<\/script>
+  <script>
+  window.onload = async () => {
+    const imgs = Array.from(document.querySelectorAll('img'));
+    await Promise.all(imgs.map(img => new Promise(resolve => {
+      const compress = () => {
+        try {
+          const c = document.createElement('canvas');
+          const MAX = 600;
+          const scale = Math.min(1, MAX / Math.max(img.naturalWidth, img.naturalHeight, 1));
+          c.width  = Math.round(img.naturalWidth  * scale);
+          c.height = Math.round(img.naturalHeight * scale);
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          img.src = c.toDataURL('image/jpeg', 0.4);
+        } catch(e) {}
+        resolve();
+      };
+      if (img.complete && img.naturalWidth) compress();
+      else { img.onload = compress; img.onerror = resolve; }
+    })));
+    window.print();
+  };
+  <\/script>
   </body></html>`;
 }
 
@@ -5363,7 +5384,28 @@ async function printRecord(rec) {
     <span>Liljegrens i Tyresö AB · Serviceprotokoll</span>
     <span>Utskrivet ${new Date().toLocaleDateString('sv-SE')}</span>
   </div>
-  <script>window.onload=()=>window.print();<\/script>
+  <script>
+  window.onload = async () => {
+    const imgs = Array.from(document.querySelectorAll('img'));
+    await Promise.all(imgs.map(img => new Promise(resolve => {
+      const compress = () => {
+        try {
+          const c = document.createElement('canvas');
+          const MAX = 600;
+          const scale = Math.min(1, MAX / Math.max(img.naturalWidth, img.naturalHeight, 1));
+          c.width  = Math.round(img.naturalWidth  * scale);
+          c.height = Math.round(img.naturalHeight * scale);
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          img.src = c.toDataURL('image/jpeg', 0.4);
+        } catch(e) {}
+        resolve();
+      };
+      if (img.complete && img.naturalWidth) compress();
+      else { img.onload = compress; img.onerror = resolve; }
+    })));
+    window.print();
+  };
+  <\/script>
   </body></html>`;
 
   // Hämta maskin + hydrauliklogg för att ersätta placeholder
