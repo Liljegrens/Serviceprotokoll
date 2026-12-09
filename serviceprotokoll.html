@@ -3172,7 +3172,7 @@ async function loadRecentProtocols() {
               <span class="recent-maskin">${rec.maskin_nr}${isTemp ? ' <span style="font-size:10px;background:#fff3e0;color:#e65100;border-radius:4px;padding:1px 5px;font-weight:700;">EJ KOPPLAD</span>' : ''}</span>
               <span class="recent-kund">${rec.kund || ''}</span>
             </div>
-            <div class="recent-sub">${rec.datum || ''} · ${rec.tekniker || '–'} · ${protocolTypeLabel(rec.type)}</div>
+            <div class="recent-sub">${rec.datum || ''} · ${rec.tekniker || '–'} · ${protocolTypeLabel(rec.type)}${rec.anlaggning && rec.anlaggning !== rec.kund ? ` · ${rec.anlaggning}` : ''}</div>
           </div>
           <div class="recent-badges">
             ${s.akut   ? `<span class="badge akut">${s.akut} Akut</span>` : ''}
