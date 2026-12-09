@@ -4776,9 +4776,84 @@ function renderModalBody(rec) {
     <button class="modal-action-btn secondary" onclick="printRecord._preOpenedWindow=window.open('','_blank');printRecord(_currentModalRec)">🖨 Skriv ut / PDF</button>
     ${isAdmin ? `<button class="modal-action-btn" onclick="emailFromRecord(_currentModalRec)">📧 Skicka via e-post</button>` : ''}
     ${isAdmin && hasAnmarkningar ? `<button class="modal-action-btn" style="background:#1b5e20;color:#fff;border-color:#1b5e20;" onclick="openCreateOffer(_currentModalRec)">📋 Skapa kostnadsförslag</button>` : ''}
+    ${isAdmin ? `<button class="modal-action-btn" style="background:#e3f2fd;color:#1565c0;border-color:#90caf9;" onclick="openEditProtocol(_currentModalRec)">✏️ Redigera protokoll</button>` : ''}
     ${isAdmin ? `<button class="modal-action-btn" style="background:#fdecea;color:#c62828;border-color:#ef9a9a;" onclick="deleteProtocol(${rec.id})">🗑 Radera protokoll</button>` : ''}
   </div>`;
   document.getElementById('modal-body').innerHTML = html;
+}
+
+function openEditProtocol(rec) {
+  const items = rec.items || [];
+  const statusOpts = (cur) => ['1','2','3','4'].map(v => {
+    const lbl = v==='1'?'OK':v==='2'?'Bevaka':v==='3'?'Akut':'Ej åtkomlig';
+    return `<option value="${v}"${cur===v?' selected':''}>${lbl}</option>`;
+  }).join('');
+
+  let itemsHtml = items.map((item, idx) => `
+    <div style="border-bottom:1px solid #eee;padding:8px 0;display:grid;grid-template-columns:60px 1fr auto;gap:8px;align-items:start;">
+      <span style="font-size:12px;font-weight:700;color:#546e7a;padding-top:6px;">${item.nr}</span>
+      <div>
+        <div style="font-size:13px;margin-bottom:4px;">${item.label}</div>
+        <input type="text" value="${(item.comment||'').replace(/"/g,'&quot;')}" placeholder="Kommentar…"
+          data-idx="${idx}" data-field="comment"
+          style="width:100%;border:1px solid #ccc;border-radius:5px;padding:5px 8px;font-size:12px;">
+      </div>
+      <select data-idx="${idx}" data-field="status" style="border:1px solid #ccc;border-radius:5px;padding:5px;font-size:12px;">
+        ${statusOpts(item.status)}
+      </select>
+    </div>`).join('');
+
+  const html = `
+    <div style="padding:4px 0 12px;">
+      <h3 style="margin:0 0 14px;font-size:16px;color:#1a3a5c;">✏️ Redigera protokoll</h3>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;">
+        <div><label style="font-size:11px;font-weight:700;color:#546e7a;text-transform:uppercase;">Kund</label>
+          <input id="ep-kund" value="${(rec.kund||'').replace(/"/g,'&quot;')}" style="width:100%;border:1.5px solid #ccc;border-radius:6px;padding:7px 10px;font-size:14px;margin-top:3px;box-sizing:border-box;"></div>
+        <div><label style="font-size:11px;font-weight:700;color:#546e7a;text-transform:uppercase;">Anläggning</label>
+          <input id="ep-anlaggning" value="${(rec.anlaggning||'').replace(/"/g,'&quot;')}" style="width:100%;border:1.5px solid #ccc;border-radius:6px;padding:7px 10px;font-size:14px;margin-top:3px;box-sizing:border-box;"></div>
+        <div><label style="font-size:11px;font-weight:700;color:#546e7a;text-transform:uppercase;">Datum</label>
+          <input id="ep-datum" type="date" value="${rec.datum||''}" style="width:100%;border:1.5px solid #ccc;border-radius:6px;padding:7px 10px;font-size:14px;margin-top:3px;box-sizing:border-box;"></div>
+        <div><label style="font-size:11px;font-weight:700;color:#546e7a;text-transform:uppercase;">Tekniker</label>
+          <input id="ep-tekniker" value="${(rec.tekniker||'').replace(/"/g,'&quot;')}" style="width:100%;border:1.5px solid #ccc;border-radius:6px;padding:7px 10px;font-size:14px;margin-top:3px;box-sizing:border-box;"></div>
+      </div>
+      <div style="font-size:12px;font-weight:700;color:#546e7a;text-transform:uppercase;margin-bottom:8px;">Checkpunkter</div>
+      <div id="ep-items" style="max-height:40vh;overflow-y:auto;border:1px solid #eee;border-radius:6px;padding:0 10px;">${itemsHtml}</div>
+      <div style="display:flex;gap:10px;margin-top:16px;">
+        <button onclick="saveEditProtocol(${rec.id})" style="flex:1;padding:11px;background:#1a3a5c;color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer;">💾 Spara ändringar</button>
+        <button onclick="renderProtocolModal(_currentModalRec)" style="padding:11px 18px;background:#fff;color:#555;border:1.5px solid #ccc;border-radius:8px;font-size:14px;cursor:pointer;">Avbryt</button>
+      </div>
+      <div id="ep-status" style="font-size:13px;margin-top:8px;"></div>
+    </div>`;
+  document.getElementById('modal-body').innerHTML = html;
+}
+
+async function saveEditProtocol(id) {
+  const items = (_currentModalRec.items || []).map((item, idx) => {
+    const statusEl = document.querySelector(`[data-idx="${idx}"][data-field="status"]`);
+    const commentEl = document.querySelector(`[data-idx="${idx}"][data-field="comment"]`);
+    return { ...item, status: statusEl?.value || item.status, comment: commentEl?.value ?? item.comment };
+  });
+  const payload = {
+    kund:       document.getElementById('ep-kund').value.trim(),
+    anlaggning: document.getElementById('ep-anlaggning').value.trim(),
+    datum:      document.getElementById('ep-datum').value.trim(),
+    tekniker:   document.getElementById('ep-tekniker').value.trim(),
+    items
+  };
+  const statusEl = document.getElementById('ep-status');
+  statusEl.textContent = 'Sparar…';
+  try {
+    const res = await apiFetch(`/api/protocols/${id}/edit`, { method:'PATCH', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload) });
+    if (res.ok) {
+      _currentModalRec = { ..._currentModalRec, ...payload };
+      statusEl.style.color = '#2e7d32';
+      statusEl.textContent = '✓ Sparad';
+      setTimeout(() => renderProtocolModal(_currentModalRec), 800);
+    } else {
+      statusEl.style.color = '#c62828';
+      statusEl.textContent = res.error || 'Kunde inte spara.';
+    }
+  } catch { statusEl.style.color='#c62828'; statusEl.textContent='Nätverksfel.'; }
 }
 
 function confirmDelete(message, onConfirm) {

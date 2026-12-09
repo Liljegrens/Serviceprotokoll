@@ -1173,6 +1173,23 @@ WORKFLOW_LABELS = {
     'hanterad': 'Hanterad',
 }
 
+@app.route('/api/protocols/<int:protocol_id>/edit', methods=['PATCH'])
+def edit_protocol(protocol_id):
+    data = request.get_json(force=True)
+    allowed_meta = {'kund', 'anlaggning', 'datum', 'tekniker'}
+    updates = {k: v for k, v in data.items() if k in allowed_meta}
+    items = data.get('items')
+    with get_db() as db:
+        row = db.execute('SELECT id FROM protocols WHERE id=?', (protocol_id,)).fetchone()
+        if not row:
+            return jsonify({'error': 'Protokoll ej hittat'}), 404
+        if updates:
+            set_clause = ', '.join(f'{k}=?' for k in updates)
+            db.execute(f'UPDATE protocols SET {set_clause} WHERE id=?', list(updates.values()) + [protocol_id])
+        if items is not None:
+            db.execute('UPDATE protocols SET items_json=? WHERE id=?', (json.dumps(items, ensure_ascii=False), protocol_id))
+    return jsonify({'ok': True})
+
 @app.route('/api/protocols/<int:protocol_id>/workflow', methods=['PATCH'])
 def update_workflow(protocol_id):
     data   = request.get_json()
