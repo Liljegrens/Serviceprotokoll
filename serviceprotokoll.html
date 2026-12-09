@@ -6862,6 +6862,7 @@ function renderMaskinkortInfo(m) {
     <div style="display:flex;align-items:center;gap:10px;margin-top:12px;">
       <button onclick="saveMaskinInfo('${m.nr}')" style="padding:8px 20px;font-size:14px;font-weight:700;border:none;background:var(--brand);color:#fff;border-radius:7px;cursor:pointer;">💾 Spara uppgifter</button>
       <span id="mki-saved" style="font-size:13px;color:var(--ok);display:none;">✓ Sparad</span>
+      <button onclick="renumberMaskin('${m.nr}')" style="padding:8px 16px;font-size:13px;font-weight:700;border:1.5px solid var(--border);background:var(--card);color:var(--fg);border-radius:7px;cursor:pointer;margin-left:8px;">✏️ Byt objektnummer</button>
     </div>
     <h2 style="margin-top:16px;">Serviceavtal</h2>
     <div class="field-grid" style="grid-template-columns:repeat(auto-fill,minmax(200px,1fr));">
@@ -7067,6 +7068,25 @@ function renderMaskinkortInfo(m) {
     <button onclick="addCylinderlogg('${m.nr}')" style="padding:6px 16px;font-size:13px;border:none;background:var(--ok);color:#fff;border-radius:6px;cursor:pointer;">+ Lägg till post</button>
     <span id="clog-msg" style="margin-left:10px;font-size:12px;color:var(--ok);display:none;"></span>
     <div id="clog-list" style="margin-top:14px;display:flex;flex-direction:column;gap:8px;"></div>`;
+}
+
+async function renumberMaskin(currentNr) {
+  const newNr = prompt(`Nytt objektnummer för ${currentNr}:`, currentNr);
+  if (!newNr || newNr.trim() === currentNr) return;
+  if (!confirm(`Byt objektnummer från "${currentNr}" till "${newNr.trim()}"?\n\nAlla protokoll och historik kopplade till maskinen uppdateras automatiskt.`)) return;
+  try {
+    const res = await apiFetch(`/api/machines/${encodeURIComponent(currentNr)}/renumber`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ new_nr: newNr.trim() })
+    });
+    if (res.ok) {
+      alert(`Objektnummer ändrat till "${res.new_nr}".`);
+      openMaskinkort(res.new_nr);
+    } else {
+      alert(res.error || 'Kunde inte byta nummer.');
+    }
+  } catch { alert('Nätverksfel.'); }
 }
 
 async function saveMaskinInfo(nr) {

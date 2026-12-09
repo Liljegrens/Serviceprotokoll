@@ -657,6 +657,23 @@ def patch_machine(nr):
                    list(updates.values()) + [nr])
     return jsonify({'ok': True})
 
+@app.route('/api/machines/<path:nr>/renumber', methods=['POST'])
+def renumber_machine(nr):
+    data = request.get_json(force=True)
+    new_nr = (data.get('new_nr') or '').strip()
+    if not new_nr:
+        return jsonify({'error': 'Nytt nummer krävs'}), 400
+    with get_db() as db:
+        existing = db.execute('SELECT nr FROM machines WHERE UPPER(nr)=UPPER(?)', (new_nr,)).fetchone()
+        if existing:
+            return jsonify({'error': 'Numret används redan'}), 409
+        db.execute('UPDATE machines SET nr=? WHERE UPPER(nr)=UPPER(?)', (new_nr, nr))
+        db.execute('UPDATE protocols SET maskin_nr=? WHERE UPPER(maskin_nr)=UPPER(?)', (new_nr, nr))
+        db.execute('UPDATE balp SET maskin_nr=? WHERE UPPER(maskin_nr)=UPPER(?)', (new_nr, nr))
+        db.execute('UPDATE hydrauliklogg SET maskin_nr=? WHERE UPPER(maskin_nr)=UPPER(?)', (new_nr, nr))
+        db.execute('UPDATE machine_notes SET maskin_nr=? WHERE UPPER(maskin_nr)=UPPER(?)', (new_nr, nr))
+    return jsonify({'ok': True, 'new_nr': new_nr})
+
 @app.route('/api/machines/<path:nr>/history', methods=['GET'])
 def get_machine_history(nr):
     with get_db() as db:
