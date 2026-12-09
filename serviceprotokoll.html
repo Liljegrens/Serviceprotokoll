@@ -3423,7 +3423,6 @@ function buildBatchHTML(protocols) {
         <span class="pnr">${sym} ${item.nr}</span>
         <span class="plbl">${item.label}</span>
         ${item.comment?`<span class="pcom">→ ${item.comment}</span>`:''}
-        ${item.photo?`<div class="pphoto"><img src="${API}/uploads/${item.photo}"></div>`:''}
       </div>`;
     });
 
