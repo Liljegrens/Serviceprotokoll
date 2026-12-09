@@ -1236,6 +1236,20 @@ def upload_photo():
 
 @app.route('/uploads/<filename>')
 def serve_upload(filename):
+    if request.args.get('thumb'):
+        try:
+            from PIL import Image
+            import io as _io
+            path = os.path.join(UPLOADS, filename)
+            img = Image.open(path)
+            img.thumbnail((800, 800))
+            buf = _io.BytesIO()
+            img.convert('RGB').save(buf, format='JPEG', quality=60, optimize=True)
+            buf.seek(0)
+            from flask import send_file
+            return send_file(buf, mimetype='image/jpeg')
+        except Exception:
+            pass
     return send_from_directory(UPLOADS, filename)
 
 @app.route('/api/machines/export', methods=['GET'])
