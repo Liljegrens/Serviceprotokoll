@@ -4820,7 +4820,7 @@ function openEditProtocol(rec) {
       <div id="ep-items" style="max-height:40vh;overflow-y:auto;border:1px solid #eee;border-radius:6px;padding:0 10px;">${itemsHtml}</div>
       <div style="display:flex;gap:10px;margin-top:16px;">
         <button onclick="saveEditProtocol(${rec.id})" style="flex:1;padding:11px;background:#1a3a5c;color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer;">💾 Spara ändringar</button>
-        <button onclick="renderProtocolModal(_currentModalRec)" style="padding:11px 18px;background:#fff;color:#555;border:1.5px solid #ccc;border-radius:8px;font-size:14px;cursor:pointer;">Avbryt</button>
+        <button onclick="renderModalBody(_currentModalRec)" style="padding:11px 18px;background:#fff;color:#555;border:1.5px solid #ccc;border-radius:8px;font-size:14px;cursor:pointer;">Avbryt</button>
       </div>
       <div id="ep-status" style="font-size:13px;margin-top:8px;"></div>
     </div>`;
@@ -4848,7 +4848,7 @@ async function saveEditProtocol(id) {
       _currentModalRec = { ..._currentModalRec, ...payload };
       statusEl.style.color = '#2e7d32';
       statusEl.textContent = '✓ Sparad';
-      setTimeout(() => renderProtocolModal(_currentModalRec), 800);
+      setTimeout(() => renderModalBody(_currentModalRec), 800);
     } else {
       statusEl.style.color = '#c62828';
       statusEl.textContent = res.error || 'Kunde inte spara.';
