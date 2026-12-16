@@ -679,8 +679,10 @@ def renumber_machine(nr):
     return jsonify({'ok': True, 'new_nr': new_nr})
 
 @app.route('/api/machines/<path:nr>', methods=['DELETE'])
-@admin_required
 def delete_machine(nr):
+    u = session.get('user')
+    if not u or u.get('role') != 'admin':
+        return jsonify({'error': 'Kräver admin'}), 403
     with get_db() as db:
         protocols = db.execute('SELECT COUNT(*) FROM protocols WHERE UPPER(maskin_nr)=UPPER(?)', (nr,)).fetchone()[0]
         if protocols > 0:
