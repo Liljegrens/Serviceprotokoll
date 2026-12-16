@@ -678,6 +678,21 @@ def renumber_machine(nr):
         db.execute('UPDATE machine_notes SET maskin_nr=? WHERE UPPER(maskin_nr)=UPPER(?)', (new_nr, nr))
     return jsonify({'ok': True, 'new_nr': new_nr})
 
+@app.route('/api/machines/<path:nr>', methods=['DELETE'])
+@admin_required
+def delete_machine(nr):
+    with get_db() as db:
+        protocols = db.execute('SELECT COUNT(*) FROM protocols WHERE UPPER(maskin_nr)=UPPER(?)', (nr,)).fetchone()[0]
+        if protocols > 0:
+            return jsonify({'error': f'Maskinen har {protocols} protokoll och kan inte raderas'}), 409
+        deleted = db.execute('DELETE FROM machines WHERE UPPER(nr)=UPPER(?)', (nr,)).rowcount
+        if deleted == 0:
+            return jsonify({'error': 'Maskinen hittades inte'}), 404
+        db.execute('DELETE FROM machine_notes WHERE UPPER(maskin_nr)=UPPER(?)', (nr,))
+        db.execute('DELETE FROM balp WHERE UPPER(maskin_nr)=UPPER(?)', (nr,))
+        db.execute('DELETE FROM hydrauliklogg WHERE UPPER(maskin_nr)=UPPER(?)', (nr,))
+    return jsonify({'ok': True})
+
 @app.route('/api/machines/<path:nr>/history', methods=['GET'])
 def get_machine_history(nr):
     with get_db() as db:
