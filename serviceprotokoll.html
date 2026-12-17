@@ -1851,6 +1851,11 @@
         <div class="stat-box akut"><div class="num" id="cnt-akut">0</div><div class="lbl">Akut</div></div>
       </div>
       <div class="summary-notes" id="summary-notes"></div>
+      <div style="margin-top:12px;">
+        <label style="font-size:13px;font-weight:700;color:var(--fg);display:block;margin-bottom:4px;">Övriga kommentarer / noteringar</label>
+        <textarea id="f-ovriga-kommentarer" rows="3" placeholder="Skriv eventuella övriga noteringar om maskinen eller besöket…"
+          style="width:100%;border:1.5px solid var(--border);border-radius:8px;padding:8px 12px;font-size:14px;font-family:Arial,sans-serif;resize:vertical;box-sizing:border-box;background:var(--card);color:var(--fg);"></textarea>
+      </div>
       <div class="action-btns">
         <button class="save-btn" id="save-btn" onclick="saveProtocol()">💾 Spara protokoll</button>
         <button class="email-btn" id="email-btn" onclick="sendEmail()">📧 Skicka via e-post</button>
@@ -4769,6 +4774,10 @@ function renderModalBody(rec) {
     html += '</div>';
   }
 
+  if (rec.summary_notes) {
+    html += `<div class="modal-section"><h3>Övriga kommentarer</h3><div style="background:var(--bg);border-radius:8px;padding:10px 14px;font-size:14px;color:var(--fg);white-space:pre-wrap;">${rec.summary_notes}</div></div>`;
+  }
+
   html += renderWorkflowPanel(rec);
   const isAdmin = currentUser && currentUser.role === 'admin';
   const hasAnmarkningar = rec.items && rec.items.some(i => i.status === 'akut' || i.status === 'bevaka' || i.status === '2' || i.status === '3');
@@ -5069,6 +5078,7 @@ async function _doSaveProtocol(items) {
           ovrigt:   document.getElementById('pa-ovrigt')?.checked || false,
           notering: document.getElementById('pa-notering')?.value || '',
         },
+        summary_notes: document.getElementById('f-ovriga-kommentarer')?.value || '',
         ...(['komprimator','vandare','vandare-kaly'].includes(currentType) ? {
           gangtid: document.getElementById('f-gangtid')?.value || '',
         } : {}),

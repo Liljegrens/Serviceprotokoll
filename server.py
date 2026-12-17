@@ -161,6 +161,8 @@ def init_db():
         p_cols = [r[1] for r in db.execute("PRAGMA table_info(protocols)").fetchall()]
         if 'planned_actions' not in p_cols:
             db.execute("ALTER TABLE protocols ADD COLUMN planned_actions TEXT DEFAULT '{}'")
+        if 'summary_notes' not in p_cols:
+            db.execute("ALTER TABLE protocols ADD COLUMN summary_notes TEXT DEFAULT ''")
     # Punktinstruktioner
     with get_db() as db:
         db.execute("""
@@ -1238,8 +1240,8 @@ def save_protocol():
         return jsonify({'error': 'maskin_nr krÃ¤vs'}), 400
     with get_db() as db:
         db.execute("""
-            INSERT INTO protocols (maskin_nr, datum, type, machine_type, kund, anlaggning, tekniker, modell, items_json, saved_at, planned_actions)
-            VALUES (?,?,?,?,?,?,?,?,?,?,?)
+            INSERT INTO protocols (maskin_nr, datum, type, machine_type, kund, anlaggning, tekniker, modell, items_json, saved_at, planned_actions, summary_notes)
+            VALUES (?,?,?,?,?,?,?,?,?,?,?,?)
         """, (
             data['maskin_nr'].upper(),
             data.get('datum', ''),
@@ -1252,6 +1254,7 @@ def save_protocol():
             json.dumps(data.get('items', []), ensure_ascii=False),
             datetime.now().isoformat(),
             json.dumps(data.get('planned_actions', {}), ensure_ascii=False),
+            data.get('summary_notes', ''),
         ))
         pid = db.execute('SELECT last_insert_rowid()').fetchone()[0]
     return jsonify({'id': pid}), 201
