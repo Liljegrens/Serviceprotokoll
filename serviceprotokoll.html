@@ -3436,6 +3436,7 @@ function buildBatchHTML(protocols) {
         <div class="eja-note">Nedanstående punkter kunde inte kontrolleras vid tillfället på grund av otillgänglighet. Dessa är inte anmärkningar och kräver ingen åtgärd, men bör kontrolleras vid nästa tillfälle.</div>
         ${ejAtkomlig.map(i=>`<div class="anm eja"><span class="nr">— Nr ${i.nr} – ${i.label}</span>${i.comment?`<div class="cm">→ ${i.comment}</div>`:''}</div>`).join('')}
       </div>`:''}
+      ${rec.summary_notes?`<div class="section"><h3>Övriga kommentarer</h3><div style="font-size:9pt;padding:4pt 0;white-space:pre-wrap;">${rec.summary_notes}</div></div>`:''}
       <div class="items">${itemsHtml}</div>
       <div class="footer">
         <span>Liljegrens i Tyresö AB · Serviceprotokoll</span>
@@ -5429,6 +5430,8 @@ async function printRecord(rec) {
     ${ejAtkomlig.map(i=>`<div class="anm eja"><span class="nr">— Nr ${i.nr} – ${i.label}</span>
       ${i.comment?`<div class="cm">→ ${i.comment}</div>`:''}</div>`).join('')}
   </div>` : ''}
+
+  ${rec.summary_notes ? `<div class="section"><h3>Övriga kommentarer</h3><div style="font-size:9pt;padding:4pt 0;white-space:pre-wrap;">${rec.summary_notes}</div></div>` : ''}
 
   <div class="items">${itemsHtml}</div>
 
