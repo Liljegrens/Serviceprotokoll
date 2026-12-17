@@ -5086,7 +5086,7 @@ function openProtocol(type) {
   currentMachineType = null;
   loadPointInstructions().then(() => buildChecklist(getChecklistItems()));
   document.getElementById('f-datum').value = new Date().toISOString().split('T')[0];
-  ['f-maskin','f-modell','f-kund'].forEach(id => document.getElementById(id).value='');
+  ['f-maskin','f-modell','f-kund','f-ovriga-kommentarer'].forEach(id => { const el = document.getElementById(id); if(el) el.value=''; });
   document.getElementById('temp-info-block').style.display = 'none';
   document.getElementById('temp-toggle').checked = false;
   ['temp-maskin-ref','temp-modell','temp-kund','temp-kontakt','temp-telefon','temp-adress'].forEach(id => document.getElementById(id).value='');
